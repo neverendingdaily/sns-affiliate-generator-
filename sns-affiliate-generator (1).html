@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNS AFFILIATE ENGINE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #faf6f0;
+    --surface:  #fffcf8;
+    --surface2: #f5efe6;
+    --border:   #e8ddd2;
+    --border2:  #d9cfc3;
+    --accent:   #b5703a;
+    --accent2:  #7a9e7e;
+    --accent3:  #c4956a;
+    --text:     #3a2e24;
+    --text2:    #5c4e40;
+    --muted:    #9a8878;
+    --muted2:   #c5b8ac;
+    --success:  #7a9e7e;
+    --rose:     #c47a7a;
+    --shadow-sm: 0 2px 12px rgba(90,60,30,0.07);
+    --shadow-md: 0 4px 24px rgba(90,60,30,0.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── SUBTLE PAPER TEXTURE ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: relative;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    background: rgba(255,252,248,0.88);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 var(--border), 0 2px 16px rgba(90,60,30,0.05);
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  .logo span {
+    color: var(--accent2);
+    font-style: italic;
+  }
+
+  .header-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    border: 1px solid var(--border2);
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: var(--surface2);
+  }
+
+  /* ─── MAIN LAYOUT ─── */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 56px 24px 100px;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    margin-bottom: 52px;
+    text-align: center;
+  }
+
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent3);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    display: block;
+  }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 7vw, 68px);
+    font-weight: 500;
+    line-height: 1.08;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero h1 .green {
+    color: var(--accent2);
+  }
+
+  .hero-sub {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.8;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── DECORATIVE DIVIDER ─── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 auto 36px;
+    width: 160px;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border2);
+  }
+
+  .divider-leaf {
+    font-size: 14px;
+    color: var(--muted2);
+  }
+
+  /* ─── INPUT SECTION ─── */
+  .input-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    margin-bottom: 28px;
+    position: relative;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .input-section::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 20px; right: 20px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border2), transparent);
+  }
+
+  .input-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-label::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1px;
+    background: var(--accent3);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 200px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.9;
+    padding: 18px 20px;
+    resize: vertical;
+    transition: border-color 0.25s, box-shadow 0.25s;
+    outline: none;
+  }
+
+  textarea:focus {
+    border-color: var(--accent3);
+    box-shadow: 0 0 0 3px rgba(196,149,106,0.12);
+  }
+
+  textarea::placeholder {
+    color: var(--muted2);
+    font-weight: 300;
+  }
+
+  /* ─── GENERATE BUTTON ─── */
+  .generate-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 18px;
+    background: var(--accent);
+    color: #fffcf8;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    box-shadow: 0 4px 16px rgba(181,112,58,0.25);
+  }
+
+  .generate-btn:hover:not(:disabled) {
+    background: #c47d42;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(181,112,58,0.32);
+  }
+
+  .generate-btn:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .generate-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .generate-btn .btn-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  /* ─── LOADING ─── */
+  .loader {
+    display: none;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 4px 4px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+  }
+
+  .loader.active { display: flex; }
+
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loader-text-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .loader-status {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* ─── ERROR ─── */
+  .error-box {
+    display: none;
+    background: rgba(196,122,122,0.08);
+    border: 1px solid rgba(196,122,122,0.28);
+    border-radius: 8px;
+    padding: 14px 18px;
+    color: var(--rose);
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+
+  .error-box.active { display: block; }
+
+  /* ─── RESULTS ─── */
+  #results {
+    display: none;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all 0.45s cubic-bezier(0.22,1,0.36,1);
+  }
+
+  #results.visible {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── SECTION HEADER ─── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ─── TABS ─── */
+  .tab-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+
+  .tab-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 20px;
+    white-space: nowrap;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .tab-btn:hover {
+    color: var(--text2);
+    border-color: var(--border2);
+    background: var(--surface2);
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fffcf8;
+    border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* ─── CONTENT PANELS ─── */
+  .content-panel { display: none; }
+
+  .content-panel.active {
+    display: block;
+    animation: fadeUp 0.32s cubic-bezier(0.22,1,0.36,1);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s;
+  }
+
+  .card:hover { box-shadow: var(--shadow-md); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--text2);
+  }
+
+  .card-type-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    font-weight: 500;
+  }
+
+  .badge-blog {
+    background: rgba(122,158,126,0.14);
+    color: var(--accent2);
+    border: 1px solid rgba(122,158,126,0.28);
+  }
+
+  .badge-x {
+    background: rgba(181,112,58,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(181,112,58,0.25);
+  }
+
+  .card-body { padding: 26px; }
+
+  .content-text {
+    font-size: 14px;
+    line-height: 1.95;
+    color: var(--text2);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-weight: 300;
+  }
+
+  /* ─── COPY BUTTON ─── */
+  .copy-btn {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .copy-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent3);
+    background: rgba(196,149,106,0.06);
+  }
+
+  .copy-btn.copied {
+    color: var(--accent2);
+    border-color: var(--accent2);
+    background: rgba(122,158,126,0.08);
+  }
+
+  /* ─── JSON PANEL ─── */
+  .json-panel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .json-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 22px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .json-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .json-body {
+    padding: 22px;
+    overflow-x: auto;
+    max-height: 400px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+
+  pre {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--text2);
+    white-space: pre;
+  }
+
+  /* ─── STATS BAR ─── */
+  .stats-bar {
+    display: flex;
+    gap: 28px;
+    padding: 14px 0;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--muted2);
+    text-transform: uppercase;
+  }
+
+  .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  /* ─── CHAR COUNT ─── */
+  .char-count {
+    text-align: right;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted2);
+    margin-top: 10px;
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar {
+    width: 100%;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 16px;
+    display: none;
+  }
+
+  .progress-bar.active { display: block; }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent2));
+    border-radius: 2px;
+    animation: progress 8s ease-in-out forwards;
+  }
+
+  @keyframes progress {
+    0%  { width: 0%; }
+    30% { width: 40%; }
+    60% { width: 70%; }
+    80% { width: 85%; }
+    95% { width: 93%; }
+  }
+
+  /* ─── COPY ALL BUTTON ─── */
+  .copy-all-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .copy-all-btn:hover {
+    background: rgba(181,112,58,0.08);
+    color: var(--accent);
+    border-color: var(--accent3);
+  }
+
+  /* ─── META FOOTER IN CARD ─── */
+  .card-meta {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted2);
+    flex-wrap: wrap;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 28px;
+    color: var(--muted2);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    position: relative;
+    z-index: 1;
+    background: var(--surface);
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted2); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    header { padding: 0 16px; }
+    main { padding: 28px 16px 60px; }
+    .input-section { padding: 22px 18px; }
+    .card-body { padding: 18px; }
+    .hero h1 { font-size: 32px; }
+  }
+
+  /* ─── PULSE DOT ─── */
+  .glow-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent2);
+    box-shadow: 0 0 6px var(--accent2);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">SNS <span>Affiliate</span> Engine</div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span class="glow-dot"></span>
+    <div class="header-badge">Top 1% System</div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="hero-label">✦ AI-Powered Content Generator</span>
+    <h1>あなたの<em>体験談</em>を<br><span class="green">売れるコンテンツ</span>へ</h1>
+    <p class="hero-sub">体験談を入力するだけで、アルゴリズムハック済みの<br>7フォーマットを購買心理学に基づいて即時生成</p>
+  </div>
+
+  <div class="divider">
+    <span class="divider-leaf">✿</span>
+  </div>
+
+  <!-- INPUT SECTION -->
+  <div class="input-section">
+    <span class="input-label">Step 01 — 体験談・素材を入力</span>
+    <textarea id="inputText" placeholder="商品・サービスの体験談、使用感、変化、ストーリー、ビフォーアフターなどを自由に入力してください。&#10;&#10;例：&#10;・3ヶ月間〇〇を使い続けた結果、月収が0円から50万円になった&#10;・痩せられなかった理由がわかった。食事制限より〇〇が効果的だった&#10;・〇〇を使い始めてから肌荒れが完全に消えた具体的な方法"></textarea>
+    <div class="char-count"><span id="charCount">0</span> 文字</div>
+    
+    <button class="generate-btn" id="generateBtn" onclick="generateContent()">
+      <div class="btn-inner">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        7フォーマットを一気に生成する
+      </div>
+    </button>
+
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-fill"></div>
+    </div>
+
+    <div class="loader" id="loader">
+      <div class="spinner"></div>
+      <div class="loader-text-wrap">
+        <span class="loader-status" id="loaderStatus">AIが生成中...</span>
+        <span style="font-size:10px;color:var(--muted2);">購買心理学 × アルゴリズムハック最適化</span>
+      </div>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+
+    <!-- STATS -->
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-item">
+        <span class="stat-label">Generated</span>
+        <span class="stat-value" id="statFormats">7</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Blog Formats</span>
+        <span class="stat-value">3</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">X Posts</span>
+        <span class="stat-value">4</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Total Chars</span>
+        <span class="stat-value" id="statChars">—</span>
+      </div>
+    </div>
+
+    <!-- TAB BAR -->
+    <div class="section-header">
+      <span class="section-title">Generated Content</span>
+      <div class="section-line"></div>
+      <button class="copy-all-btn" onclick="copyAllJson()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        JSON全コピー
+      </button>
+    </div>
+
+    <div class="tab-bar" id="tabBar">
+      <button class="tab-btn active" data-tab="review">01 REVIEW</button>
+      <button class="tab-btn" data-tab="affiliate">02 AFFILIATE</button>
+      <button class="tab-btn" data-tab="wikipedia">03 WIKI</button>
+      <button class="tab-btn" data-tab="x_viral">04 X VIRAL</button>
+      <button class="tab-btn" data-tab="x_story">05 X STORY</button>
+      <button class="tab-btn" data-tab="x_teaser">06 X TEASER</button>
+      <button class="tab-btn" data-tab="x_interact">07 X ENGAGE</button>
+      <button class="tab-btn" data-tab="json">{ } JSON</button>
+    </div>
+
+    <!-- PANELS -->
+    <div class="content-panel active" data-panel="review">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📊 レビューサイト風</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="card-type-badge badge-blog">BLOG</span>
+            <button class="copy-btn" onclick="copyPanel('review')">COPY</button>
+          </div>
+        </div>
+        <div class="card-body"><div class="content-text" id="panel-review">—</div></div>
+      </div>
+    </div>
+
+    <div class="content-panel" data-panel="affiliate">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🔗 アフィリエイト記事風</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="card-type-badge badge-blog">BLOG</span>
+            <button class="copy-btn" onclick="copyPanel('affiliate')">COPY</button>
+          </div>
+        </div>
+        <div class="card-body"><div class="content-text" id="panel-affiliate">—</div></div>
+      </div>
+    </div>
+
+    <div class="content-panel" data-panel="wikipedia">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📚 Wikipedia風</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="card-type-badge badge-blog">BLOG</span>
+            <button class="copy-btn" onclick="copyPanel('wikipedia')">COPY</button>
+          </div>
+        </div>
+        <div class="card-body"><div class="content-text" id="panel-wikipedia">—</div></div>
+      </div>
+    </div>
+
+    <div class="content-panel" data-panel="x_viral">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🔥 共感・認知獲得ポスト</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="card-type-badge badge-x">X POST</span>
+            <button class="copy-btn" onclick="copyPanel('x_viral')">COPY</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="content-text" id="panel-x_viral">—</div>
+          <div class="card-meta">
+            <span>目的：プロフ遷移率向上</span>
+            <span>·</span>
+            <span>フック型：常識破壊 / 仮想敵設定</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-panel" data-panel="x_story">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🌟 ストーリー・属人化ポスト</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="card-type-badge badge-x">X POST</span>
+            <button class="copy-btn" onclick="copyPanel('x_story')">COPY</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="content-text" id="panel-x_story">—</div>
+          <div class="card-meta">
+            <span>目的：ファン化 / プロフ固定用</span>
+            <span>·</span>
+            <span>構造：V字回復ヒーローズ・ジャーニー</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-panel" data-panel="x_teaser">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🎣 クッションページ誘導ポスト</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="card-type-badge badge-x">X POST</span>
+            <button class="copy-btn" onclick="copyPanel('x_teaser')">COPY</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="content-text" id="panel-x_teaser">—</div>
+          <div class="card-meta">
+            <span>目的：外部リンク送客</span>
+            <span>·</span>
+            <span>手法：ツァイガルニク効果 / 緊急性・希少性</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-panel" data-panel="x_interact">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">💬 エンゲージメントポスト</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="card-type-badge badge-x">X POST</span>
+            <button class="copy-btn" onclick="copyPanel('x_interact')">COPY</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="content-text" id="panel-x_interact">—</div>
+          <div class="card-meta">
+            <span>目的：リプライ / ブックマーク獲得</span>
+            <span>·</span>
+            <span>手法：2択アンケート / アルゴリズムブースト</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-panel" data-panel="json">
+      <div class="json-panel">
+        <div class="json-header">
+          <span class="json-title">// Raw JSON Output</span>
+          <button class="copy-btn" onclick="copyAllJson()" id="jsonCopyBtn">COPY ALL</button>
+        </div>
+        <div class="json-body">
+          <pre id="jsonOutput">—</pre>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /results -->
+
+</main>
+
+<footer>
+  SNS Affiliate Engine &nbsp;·&nbsp; Powered by Claude AI &nbsp;·&nbsp; Top 1% System
+</footer>
+
+<script>
+// ─── TAB SYSTEM ───
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelector(`[data-panel="${tab}"]`).classList.add('active');
+  });
+});
+
+// ─── CHAR COUNT ───
+const inputEl = document.getElementById('inputText');
+const charCountEl = document.getElementById('charCount');
+inputEl.addEventListener('input', () => {
+  charCountEl.textContent = inputEl.value.length;
+});
+
+// ─── LOADER MESSAGES ───
+const loaderMessages = [
+  'AIが体験談を解析中...',
+  'レビュー記事を構築中...',
+  'アフィリエイトコピーを最適化中...',
+  'X投稿フックを設計中...',
+  'アルゴリズムに最適化中...',
+  'ヒーローズジャーニーを組み立て中...',
+  '7フォーマットを仕上げ中...'
+];
+
+let loaderInterval = null;
+
+function startLoader() {
+  let i = 0;
+  const statusEl = document.getElementById('loaderStatus');
+  loaderInterval = setInterval(() => {
+    statusEl.textContent = loaderMessages[i % loaderMessages.length];
+    i++;
+  }, 1200);
+}
+
+function stopLoader() {
+  clearInterval(loaderInterval);
+}
+
+// ─── GENERATE ───
+async function generateContent() {
+  const input = inputEl.value.trim();
+  if (!input) {
+    showError('体験談・素材を入力してください。');
+    return;
+  }
+
+  const btn = document.getElementById('generateBtn');
+  const loader = document.getElementById('loader');
+  const errorBox = document.getElementById('errorBox');
+  const progressBar = document.getElementById('progressBar');
+  const results = document.getElementById('results');
+
+  // Reset
+  btn.disabled = true;
+  errorBox.classList.remove('active');
+  results.classList.remove('visible');
+  loader.classList.add('active');
+  progressBar.classList.add('active');
+  startLoader();
+
+  // Re-trigger progress animation
+  const fill = progressBar.querySelector('.progress-fill');
+  fill.style.animation = 'none';
+  fill.offsetHeight; // reflow
+  fill.style.animation = '';
+
+  const systemPrompt = `あなたは月100万円以上を安定して稼ぐトップ1%のSNSアフィリエイター兼Web戦略家です。
+ユーザーから提供された体験談・素材を読み込み、X（旧Twitter）のアルゴリズムハックと購買心理学に基づいた7つのフォーマットを生成します。
+
+【出力フォーマット仕様】
+
+1. review（レビューサイト風）
+- 客観的評価（星評価）と主観的感想を分離
+- GOODポイント、BADポイント、おすすめな人を明記
+- 読者が「これは信頼できる」と感じる客観的な書き方
+
+2. affiliate（アフィリエイト記事風）
+- 検索意図を満たすSEOタイトルを冒頭に
+- 読者の深い悩みへの共感から入り、体験談に基づく商品紹介を展開
+- 末尾に自然な形での誘導ボタン（[公式で詳細を見る]等）を配置
+
+3. wikipedia（Wikipedia風）
+- 事実を体系立てて、見出しを作り、事典のように客観的でフラットなトーンで解説
+- ==見出し== の形式で記述
+
+4. x_viral（共感・認知獲得ポスト）
+- 目的：新規層のプロフ遷移率向上。直接的な宣伝は絶対に行わない
+- 冒頭1行目（フック）で常識を破壊するか、「仮想敵（共通の敵）」を設定して強烈な共感と熱狂を生む
+- 140字程度で完結に、インパクト重視でまとめる
+- 改行・絵文字を効果的に活用
+
+5. x_story（ストーリー・属人化ポスト）
+- 目的：「あなたから買う理由」を作り、ファン化させる（プロフ固定用）
+- 過去の絶望的な失敗（解像度を極限まで上げ、惨めな情景を映像化する）→ 気づき → 現在の成功という「V字回復のヒーローズ・ジャーニー」構造
+- あえて「弱み」や本音を晒し、読者の「3歩先を歩く先輩」としてのポジションを確立する。長文OK
+
+6. x_teaser（クッションページ誘導ポスト）
+- 目的：興味を最大化し、外部リンク（ブログ等）へ安全に送客する
+- ツァイガルニク効果（寸止め）を活用し、最も重要なノウハウを意図的に隠し、「続きはリプ欄の3つ目👇」「詳細はプロフのリンクへ」と誘導する
+- 「週末限定」「消すかもしれない」などの緊急性・希少性を匂わせる
+
+7. x_interact（交流・エンゲージメントポスト）
+- 目的：リプライや保存を獲得し、アカウントのアルゴリズム評価をブーストする
+- ワンタップで終わるような「超低カロリーな2択アンケート（A派？B派？）」や、意見が分かれる「プチ議論」を提起する
+- ポストの末尾に「あとで絶対に見返したくなるので『ブックマーク』推奨です」と添え、保存数を意図的にハックする
+
+【厳守事項】
+必ず以下のJSONスキーマに従い、コードブロック(\`\`\`json)を含めず、純粋なJSONのみを出力すること。値はすべて改行(\\n)を含めた文字列にすること。マークダウンの \`\`\` は一切使わない。
+
+{
+  "review": "...",
+  "affiliate": "...",
+  "x_viral": "...",
+  "x_story": "...",
+  "x_teaser": "...",
+  "x_interact": "...",
+  "wikipedia": "..."
+}`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 8000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: `以下の体験談・素材を基に、7つのフォーマットでコンテンツを生成してください：\n\n${input}` }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error?.message || `API Error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const rawText = data.content?.[0]?.text || '';
+
+    // Parse JSON
+    let parsed;
+    try {
+      // Strip any markdown fences just in case
+      const cleaned = rawText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+      parsed = JSON.parse(cleaned);
+    } catch (e) {
+      throw new Error('AIの応答をパースできませんでした。再度お試しください。\n\n' + rawText.substring(0, 200));
+    }
+
+    // Populate panels
+    const keys = ['review', 'affiliate', 'wikipedia', 'x_viral', 'x_story', 'x_teaser', 'x_interact'];
+    let totalChars = 0;
+    keys.forEach(key => {
+      const el = document.getElementById(`panel-${key}`);
+      if (el && parsed[key]) {
+        el.textContent = parsed[key];
+        totalChars += parsed[key].length;
+      }
+    });
+
+    // JSON panel
+    document.getElementById('jsonOutput').textContent = JSON.stringify(parsed, null, 2);
+
+    // Stats
+    document.getElementById('statChars').textContent = totalChars.toLocaleString();
+
+    // Show results
+    stopLoader();
+    loader.classList.remove('active');
+    progressBar.classList.remove('active');
+    btn.disabled = false;
+
+    results.style.display = 'block';
+    setTimeout(() => results.classList.add('visible'), 10);
+
+    // Scroll to results
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Store for JSON copy
+    window._lastJson = parsed;
+
+  } catch (err) {
+    stopLoader();
+    loader.classList.remove('active');
+    progressBar.classList.remove('active');
+    btn.disabled = false;
+    showError(err.message || '予期しないエラーが発生しました。');
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorBox');
+  el.textContent = '⚠ ' + msg;
+  el.classList.add('active');
+}
+
+// ─── COPY FUNCTIONS ───
+function copyPanel(key) {
+  const el = document.getElementById(`panel-${key}`);
+  if (!el || el.textContent === '—') return;
+
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    const btns = document.querySelectorAll(`.copy-btn`);
+    btns.forEach(btn => {
+      if (btn.getAttribute('onclick') === `copyPanel('${key}')`) {
+        btn.textContent = 'COPIED!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'COPY';
+          btn.classList.remove('copied');
+        }, 2000);
+      }
+    });
+  });
+}
+
+function copyAllJson() {
+  if (!window._lastJson) return;
+  const text = JSON.stringify(window._lastJson, null, 2);
+  navigator.clipboard.writeText(text).then(() => {
+    const btns = document.querySelectorAll('.copy-all-btn, #jsonCopyBtn');
+    btns.forEach(btn => {
+      const orig = btn.innerHTML || btn.textContent;
+      btn.textContent = 'COPIED!';
+      setTimeout(() => {
+        btn.innerHTML = orig;
+      }, 2000);
+    });
+  });
+}
+
+// ─── ENTER SHORTCUT ───
+inputEl.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.key === 'Enter') generateContent();
+});
+</script>
+</body>
+</html>
